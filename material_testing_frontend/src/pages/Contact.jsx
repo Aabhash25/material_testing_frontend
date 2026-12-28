@@ -49,17 +49,8 @@ export default function Contact() {
         "lld37b4B0gl48sfH_",
       );
 
-      // Email 2 — Thank-you email to USER (Auto-Reply template)
-      await emailjs.send(
-        "service_lnsm9xy",
-        "template_jni9tya",
-        templateParams,
-        "lld37b4B0gl48sfH_",
-      );
-
-      // Google Ads conversion tracking (via GTM) — fires only on success.
-      // If either emailjs.send above throws, execution jumps to `catch`
-      // and this push is skipped.
+      // Lead received: record the conversion now (Google Ads via GTM).
+      // If the notification above throws, this is skipped.
       // user_data feeds Google Ads enhanced conversions. Phone is left out
       // when empty/invalid; email alone is fine.
       const userData = {
@@ -74,6 +65,18 @@ export default function Contact() {
         form_name: "contact_form",
         user_data: userData,
       });
+
+      // Email 2 — auto-reply to the visitor. Failure here shouldn't affect the lead.
+      try {
+        await emailjs.send(
+          "service_lnsm9xy",
+          "template_jni9tya",
+          templateParams,
+          "lld37b4B0gl48sfH_",
+        );
+      } catch (autoReplyError) {
+        console.error("Auto-reply failed:", autoReplyError);
+      }
 
       setSubmitted(true);
     } catch (error) {
